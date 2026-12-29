@@ -1,7 +1,7 @@
 # typed: false
 # frozen_string_literal: true
 
-# Run with: HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_DEVELOPER=1 brew ruby test/notespace_quarantine_test.rb
+# Run with: HOMEBREW_NO_AUTO_UPDATE=1 brew ruby test/notespace_quarantine_test.rb
 # Uses the real postflight and real xattr only on generated temporary fixtures.
 # No application installation, launch, uninstall, or real application data access.
 abort "Run this test with brew ruby." unless defined?(Homebrew)
@@ -58,7 +58,12 @@ class NotespaceQuarantineTest
         xattr(["-w", "com.notespace.test", "keep"], path)
       end
 
-      cask = Cask::CaskLoader.load(Pathname.new(__dir__).parent/"Casks/notespace.rb")
+      cask_path = Pathname.new(__dir__).parent/"Casks/notespace.rb"
+      cask = if Cask::CaskLoader.respond_to?(:from_path)
+        Cask::CaskLoader.from_path(cask_path)
+      else
+        Cask::CaskLoader.load(cask_path)
+      end
       cask.config = Cask::Config.new(explicit: { appdir: appdir })
       hooks = cask.artifacts.grep(Cask::Artifact::PostflightBlock).select { |entry| entry.directives.key?(:postflight) }
       assert(hooks.length == 1, "Expected one real postflight artifact")

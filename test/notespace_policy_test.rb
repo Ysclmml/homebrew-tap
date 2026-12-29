@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Run with Homebrew's existing Ruby; no gem installation is needed:
-# HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_DEVELOPER=1 brew ruby test/notespace_policy_test.rb
+# HOMEBREW_NO_AUTO_UPDATE=1 brew ruby test/notespace_policy_test.rb
 #
 # This loads the real Cask and invokes only its real flight-block artifacts.
 # It never invokes the app artifact, an installer, or a brew uninstall command.
@@ -46,7 +46,12 @@ class NotespacePolicyTest
 
   def self.run
     cask_path = Pathname.new(__dir__).parent/"Casks/notespace.rb"
-    cask = Cask::CaskLoader.load(cask_path)
+    # Test the checked-out recipe, even if an older version is installed.
+    cask = if Cask::CaskLoader.respond_to?(:from_path)
+      Cask::CaskLoader.from_path(cask_path)
+    else
+      Cask::CaskLoader.load(cask_path)
+    end
     failures = []
     assertions = 0
 

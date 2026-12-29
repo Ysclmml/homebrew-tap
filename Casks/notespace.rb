@@ -1,6 +1,6 @@
 cask "notespace" do
-  version "0.2.6"
-  sha256 "197653e151cb6cca133c3488f7de8cea79300725c26fa7e160699578bf4b26c0"
+  version "0.3.0"
+  sha256 "2666fbb42e4596806d93a92a0ac6bd2e88e3c735a23bb5cb7e725f62230ee0b0"
 
   url "https://github.com/Ysclmml/notespace/releases/download/v#{version}/NoteSpace_#{version}_aarch64.dmg"
   name "NoteSpace"
